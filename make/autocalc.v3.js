@@ -33,7 +33,7 @@ function start(compIds) {
    boss.hp = boss.maxHp; boss.def = false;
    boss.buff = []; boss.li = [];
    buff_ex.length = 0;
-   buff_ex.push("도트뎀");
+   buff_ex.push("도트뎀", "도발", "도발면역");
    if (GLOBAL_OPTION_LIST != null) setBossLi();
 
    const is_elv_on = GLOBAL_ELV_LIST != null;
