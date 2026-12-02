@@ -271,6 +271,8 @@ const translate = {
    "방경감" : {en : "Reduce defense effect", sc : "降低防御效果", tc : "降低防禦效果", jp : "防御効果を減少"},
    "방뎀증" : {en : "Increase dmg against Guard", sc : "对防御状态敌人伤害增加", tc : "對防禦狀態敵人傷害增加", jp : "ガード状態の敵へのダメージ増加"},
    "도트뎀" : {en : "DoT Damage", sc : "持续伤害", tc : "持續傷害", jp : "継続ダメージ"},
+   "도발" : {en : "Taunt", sc : "嘲讽", tc : "嘲諷", jp : "挑発"},
+   "도발면역" : {en : "Taunt Immunity", sc : "嘲讽免疫", tc : "嘲諷免疫", jp : "挑発免疫"},
 
    "버프상세" : {en : "Buff Details", sc : "状态详情", tc : "狀態詳情", jp : "バフ詳細"},
    "의" : {en : "'s", sc : "的", tc : "的", jp : "の"},
@@ -316,11 +318,12 @@ const translate = {
    "<불의 축복>" : {en : "〈Fire's Blessing〉", sc : "〈火之祝福〉", tc : "〈火之祝福〉", jp : "〈火の祝福〉"},
    "<바람의 축복>" : {en : "〈Wind's Blessing〉", sc : "〈风之祝福〉", tc : "〈風之祝福〉", jp : "〈風の祝福〉"},
    "<빛의 축복>" : {en : "〈Light's Blessing〉", sc : "〈光之祝福〉", tc : "〈光之祝福〉", jp : "〈光の祝福〉"},
+   "<어둠의 축복>" : {en : "〈Darkness's Blessing〉", sc : "〈暗之祝福〉", tc : "〈暗之祝福〉", jp : "〈闇の祝福〉"},
    "<불의 축복>시" : {en : "Upon obtaining 〈Fire's Blessing〉,", sc : "获得〈火之祝福〉时,", tc : "獲得〈火之祝福〉時,", jp : "〈火の祝福〉を獲得した時,"},
    "<바람의 축복>시" : {en : "Upon obtaining 〈Wind's Blessing〉,", sc : "获得〈风之祝福〉时,", tc : "獲得〈風之祝福〉時,", jp : "〈風の祝福〉を獲得した時,"},
    "<빛의 축복>시" : {en : "Upon obtaining 〈Light's Blessing〉,", sc : "获得〈光之祝福〉时,", tc : "獲得〈光之祝福〉時,", jp : "〈光の祝福〉を獲得した時,"},
-    
-
+   "<어둠의 축복>시" : {en : "Upon obtaining 〈Darkness's Blessing〉", sc : "获得〈暗之祝福〉时", tc : "獲得〈暗之祝福〉時", jp : "〈闇の祝福〉を獲得した時,"},
+   
    // 조합상세
    "체험하기" : {en : "test", sc : "测试", tc : "測試", jp : "体験"},
    "초기화" : {en : "init", sc : "init", tc : "init", jp : "初期化"},
@@ -393,6 +396,7 @@ const translate = {
    "마정석" : {en : "Demonite", sc : "魔晶石", tc : "魔晶石", jp : "魔晶石"},
    "크리스탈" : {en : "Souls", sc : "魂晶", tc : "魂晶", jp : "クリスタル"},
    "위시" : {en : "Wish", sc : "心愿", tc : "心願", jp : "ウィッシュ"},
+   "전용 티켓" : {en : "Exclusive Ticket", sc : "专用券", tc : "專用券", jp : "専用券"},
 
 
    // 로그인

@@ -1,12 +1,14 @@
 const liberationList = ["바알", "사탄", "이블리스", "살루시아", "란", "루루", "밀레", "섹돌", "치즈루", "노엘리", "페바알","신이블","이치카", "적나나", "해나나", "할살루"];
 const eternalList = ["바알", "사탄", "이블리스", "살루시아", "란", "루루", "밀레", "섹돌", "울타", "아야네", "무엘라", "치즈루", "아르티아", "메스미나", "라티아", "슈텐", "카시피나", "에피나", "이노리", "미루", "파야", "에밀리", "안젤리카", "렌", "테키", "세라프", "하쿠", "모모"];
 const pickUpBanners = [
-   { type: "demonite", period: "11/04 - 12/02", list: ["아라미스", "허셸"]},
-   { type: "souls", period: "11/11 - 12/02", list: ["얀코", "신이카", "신오라"]},
-   { type: "demonite", period: "11/18 - 12/02", list: ["애니", "크엘라", "페바알"]},
-   { type: "demonite", period: "11/11 - 12/02", wish : 3, list: ["유니스", "여야네", "요이키", "가엘리", "춘즈란", "신빨강", "앨루루", "수즈루"]},
+   { type: "demonite", period: "12/02 - 01/06", list: ["크저", "크살루"]},
+   { type: "demonite", period: "12/02 - 01/06", list: ["크리나", "크하쿠"]},
+   { type: "souls", wish:3, period: "12/02 - 01/06", list: ["냉모모", "승나미", "크이블", "청이블", "신바알", "장바알", "갸브리", "농피", "신란", "크바알"]},
+   { type: "exclusive", period: "12/02 - 01/06", list: ["사샤", "도엘리", "메살루", "메섹돌", "리리나"]},
+   { type: "demonite", period: "12/02 - 01/06", list: ["신야네", "나리", "수나미"]},
+   { type: "demonite", period: "12/02 - 01/06", list: ["유리", "수이블", "더피"]}, 
 ];
-const pickUpCurrency = {demonite:"마정석",souls:"크리스탈",};
+const pickUpCurrency = {demonite:"마정석",souls:"크리스탈",exclusive:"전용 티켓"};
 
 const chJSON = { data : [
 {ok : true, id : 10001, rarity : 3, po:1, hp:962383, atk:254657, cd:3, atkMag:100, ultMag:503, fullname : "마왕 바알", name : "바알", element : 0, role : 0, hpUp : 20},
