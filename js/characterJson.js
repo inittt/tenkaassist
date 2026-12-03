@@ -200,10 +200,10 @@ const chJSON = { data : [
 {ok : true, id : 10216, rarity : 3, po:1, hp:1017300, atk:278130, cd:4, atkMag:100, ultMag:622.5, fullname : "총기 장인 아라미스", name : "아라미스", element : 2, role : 0, hpUp : 45},
 {ok : true, id : 10217, rarity : 3, po:1, hp:1297202, atk:218341, cd:3, atkMag:0, ultMag:0, fullname : "과학기술 위원 허셸", name : "허셸", element : 3, role : 1, hpUp : 55},
 
-// {ok : true, id : 10218, rarity : 3, hp:1107205, atk:267943, cd:4, atkMag:0, ultMag:0, fullname : "크리스마스 깜찍 마왕 시저", name : "크저", element : 1, role : 3, hpUp : 60},
-// {ok : true, id : 10219, rarity : 3, hp:1159908, atk:255543, cd:4, atkMag:0, ultMag:0, fullname : "설영동화 살루시아", name : "크살루", element : 0, role : 1, hpUp : 60},
-// {ok : true, id : 10220, rarity : 3, hp:1040773, atk:284773, cd:3, atkMag:0, ultMag:0, fullname : "성야의 랩소디 셀리나", name : "크리나", element : 3, role : 3, hpUp : 60},
-// {ok : true, id : 10221, rarity : 3, hp:1400394, atk:211697, cd:1, atkMag:0, ultMag:0, fullname : "성야의 은휘 하쿠", name : "크하쿠", element : 4, role : 2, hpUp : 70},
+{ok : true, id : 10218, rarity : 3, hp:1107205, atk:267943, cd:4, atkMag:0, ultMag:0, fullname : "크리스마스 깜찍 마왕 시저", name : "크저", element : 1, role : 3, hpUp : 60},
+{ok : true, id : 10219, rarity : 3, hp:1159908, atk:255543, cd:4, atkMag:0, ultMag:0, fullname : "설영동화 살루시아", name : "크살루", element : 0, role : 1, hpUp : 60},
+{ok : true, id : 10220, rarity : 3, hp:1040773, atk:284773, cd:3, atkMag:0, ultMag:0, fullname : "성야의 랩소디 셀리나", name : "크리나", element : 3, role : 3, hpUp : 60},
+{ok : true, id : 10221, rarity : 3, hp:1400394, atk:211697, cd:1, atkMag:0, ultMag:0, fullname : "성야의 은휘 하쿠", name : "크하쿠", element : 4, role : 2, hpUp : 70},
 
 /*
       element  role     rarity
