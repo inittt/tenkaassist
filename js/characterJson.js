@@ -4,7 +4,7 @@ const pickUpBanners = [
    { type: "demonite", period: "12/02 - 01/06", list: ["크저", "크살루"]},
    { type: "demonite", period: "12/02 - 01/06", list: ["크리나", "크하쿠"]},
    { type: "souls", wish:3, period: "12/02 - 01/06", list: ["냉모모", "승나미", "크이블", "청이블", "신바알", "장바알", "갸브리", "농피", "신란", "크바알"]},
-   { type: "exclusive", period: "12/02 - 01/06", list: ["사샤", "도엘리", "메살루", "메섹돌", "리리나"]},
+   { type: "demonite", period: "12/02 - 01/06", list: ["사샤", "도엘리", "메살루", "메섹돌", "리리나"]},
    { type: "demonite", period: "12/02 - 01/06", list: ["신야네", "나리", "수나미"]},
    { type: "demonite", period: "12/02 - 01/06", list: ["유리", "수이블", "더피"]}, 
 ];
