@@ -7,7 +7,8 @@ const curHeader = 1;
 // ===== 공지 배너 =====
 // 새 공지를 올릴 때는 id를 바꾸기
 // 공지를 내리려면 NOTICE = null 로
-// const NOTICE = null;
+const NOTICE = null;
+/*
 const NOTICE = {
    id: "2026-11-04a",
    ko: `버그 의심 : ${t("허셸")}의 세 번째 패시브 《반마도 장비》의 「1회 트리거 후 제거」가 적용되지 않음`,
@@ -16,6 +17,7 @@ const NOTICE = {
    tc: `疑似BUG：${t("허셸")}的第三個被動《反魔導裝備》的「觸發1次後移除」未生效。`,
    jp: `バグの疑い：${t("허셸")}の3番目のパッシブ《反魔導装備》の「1回発動後に解除」が適用されていません。`
 };
+*/
 
 document.addEventListener("DOMContentLoaded", function() {
    setNotice();
