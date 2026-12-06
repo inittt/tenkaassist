@@ -21,6 +21,7 @@ function showPage() {
    document.getElementById("admin").style.display = "block";
    setUserCnt();
    setRemoveCnt();
+   initRecalcPicker();
 }
 
 function setRemoveCnt() {
@@ -366,4 +367,256 @@ function isElvMissing(c) {
    if (!(c.dmg5 > 0)) return false;
    const validElv = typeof c.elv === "string" && /^[1-3]{20}$/.test(c.elv);
    return !validElv || !(c.dmgElv > 0);
+}
+// ===== 선택 캐릭터 포함 조합 데미지 재계산 =====
+// 1) 대상 조합은 GitHub 스냅샷(data.json)에서 고르고, 먼저 스냅샷 값으로 계산해 본다. (서버 요청 없음)
+// 2) 스냅샷 기준으로 달라 보이는 조합만 서버에서 최신 값을 받아(/comps/get) 다시 계산하고, 그래도 다르면 저장한다.
+//    → 바뀔 게 없는 조합에는 요청을 보내지 않고, 오래된 스냅샷 커맨드로 덮어쓰는 일도 없다.
+// 저장 규칙은 조합 페이지(comp.js)와 같은 엔드포인트를 쓴다.
+//   5구 : 저장된 dmg5 > 0 인 조합만, 계산값이 다르면 setPower5Auto
+//   1구 : 계산값이 높으면 setPower1Auto ("낮아진 경우도 반영" 체크 시 낮아져도 저장)
+// 계산 결과가 0이면(커맨드가 13턴을 못 채움) 저장하지 않고 로그에만 남긴다.
+// 서버 요청(조회·저장)마다 입력한 딜레이(ms)만큼 쉰다.
+const recalcSelected = [];
+const recalcFmt = (n) => (Number(n) || 0).toLocaleString();
+let recalcRunning = false, recalcStop = false, recalcSnapshot = null;
+
+function initRecalcPicker() {
+   const input = document.getElementById("recalcSearch");
+   input.addEventListener("input", () => renderRecalcCharList(input.value));
+   renderRecalcCharList("");
+   renderRecalcSelected();
+}
+
+function recalcTile(ch, onclick, checked) {
+   return `
+      <div class="character" onclick="${onclick}" style="margin:0.2rem; cursor:pointer;">
+         <div style="position:relative; padding:0.2rem;">
+            <img src="${address}/images/${img(ch.id)}" class="img z-1" alt="">
+            <img src="${address}/images/icons/ro_${ch.role}.webp" class="el-icon z-2">
+            ${checked ? `<img src="${address}/images/checkmark.png" class="chked z-3" style="display:block">` : ""}
+            <div class="element${ch.element} ch_img ch_border z-4"></div>
+         </div>
+         <div class="text-mini">${ch.name}</div>
+      </div>`;
+}
+
+function renderRecalcCharList(search) {
+   search = fixName((search || "").trim());
+   const list = chJSON.data.filter(ch =>
+      ch.ok && !isAny(ch.id) &&
+      (search === "" || ch.name.includes(search) || ch.fullname.includes(search))
+   );
+   document.getElementById("recalcCharList").innerHTML =
+      list.map(ch => recalcTile(ch, `toggleRecalcChar(${ch.id})`, recalcSelected.includes(ch.id))).join("");
+}
+
+function renderRecalcSelected() {
+   const box = document.getElementById("recalcSelected");
+   box.innerHTML = recalcSelected.length
+      ? recalcSelected.map(id => recalcTile(getCharacter(id), `toggleRecalcChar(${id})`, false)).join("")
+      : `<span style="opacity:0.6;">없음</span>`;
+}
+
+function toggleRecalcChar(id) {
+   if (recalcRunning) return;
+   const i = recalcSelected.indexOf(id);
+   if (i >= 0) recalcSelected.splice(i, 1);
+   else recalcSelected.push(id);
+   renderRecalcCharList(document.getElementById("recalcSearch").value);
+   renderRecalcSelected();
+}
+
+function clearRecalcSelection() {
+   if (recalcRunning) return;
+   recalcSelected.length = 0;
+   renderRecalcCharList(document.getElementById("recalcSearch").value);
+   renderRecalcSelected();
+}
+
+function stopRecalc() {
+   if (recalcRunning) recalcStop = true;
+}
+
+function recalcLog(text) {
+   const row = document.createElement("div");
+   row.textContent = text; // 조합 이름은 사용자 입력이라 textContent 사용
+   document.getElementById("recalcLog").appendChild(row);
+}
+
+// 요청 사이 딜레이. 중지 버튼을 누르면 바로 깨어난다.
+async function recalcWait(ms) {
+   const end = performance.now() + ms;
+   while (!recalcStop && performance.now() < end) await elvSleep(Math.min(100, end - performance.now()));
+}
+
+async function fetchCompFresh(id) {
+   const response = await request(`${server}/comps/get/${id}`, { method: "GET", includeJwtToken: false });
+   if (!response.ok) throw new Error('네트워크 응답이 올바르지 않습니다.');
+   const res = await response.json();
+   if (!res.success) throw new Error(res.msg || "조합 조회 실패");
+   return res.data;
+}
+
+async function postRecalc(path, fields) {
+   const formData = new FormData();
+   for (const [k, v] of Object.entries(fields)) formData.append(k, v);
+   try {
+      const response = await request(`${server}/comps/${path}`, {
+         method: "POST",
+         includeJwtToken: false,
+         body: formData
+      });
+      if (!response.ok) throw new Error('네트워크 응답이 올바르지 않습니다.');
+      const res = await response.json();
+      if (res && res.success === false) { console.log(`${path} 실패`, res.msg); return false; }
+      return true;
+   } catch (e) {
+      console.log(`${path} 오류`, e);
+      return false;
+   }
+}
+
+// comp.js 와 같은 방식으로 계산
+function recalcFixed(ids, description, bonds) {
+   hitAll = true;
+   const cmd = setCommandCustom(ids, description, bonds);
+   return autoCalc(ids, cmd, bonds, -1, null);
+}
+
+// 조합 하나(c)의 변경 내용 계산. 서버 요청 없음.
+function recalcCompute(c, opt) {
+   const changes = [], zeros = [];
+   const desc = c.description;
+   if (!desc || desc.length <= 10) return { changes, zeros };
+   const ids = String(c.compstr).trim().split(/\s+/).map(Number);
+
+   if (opt.do5 && Number(c.dmg5) > 0) {
+      const v = recalcFixed(ids, desc, [5, 5, 5, 5, 5]);
+      if (v <= 0) zeros.push(`5구 계산 결과 0 (기존 ${recalcFmt(c.dmg5)})`);
+      else if (v !== Number(c.dmg5))
+         changes.push({ text: `5구 ${recalcFmt(c.dmg5)} → ${recalcFmt(v)}`, path: "setPower5Auto", fields: { compId: c.id, dmg13: v } });
+   }
+   if (opt.do1) {
+      const old1 = Number(c.dmg1) || 0;
+      const v = recalcFixed(ids, desc, [1, 1, 1, 1, 1]);
+      if (v <= 0) { if (old1 > 0) zeros.push(`1구 계산 결과 0 (기존 ${recalcFmt(old1)})`); }
+      else if (v > old1 || (opt.allow1Down && v < old1))
+         changes.push({ text: `1구 ${recalcFmt(old1)} → ${recalcFmt(v)}`, path: "setPower1Auto", fields: { compId: c.id, dmg13: v } });
+   }
+   hitAll = true;
+   return { changes, zeros };
+}
+
+async function runRecalc() {
+   if (recalcRunning) return;
+   if (recalcSelected.length === 0) return alert("캐릭터를 1개 이상 선택하세요");
+
+   const opt = {
+      do5: document.getElementById("recalcDmg5").checked,
+      do1: document.getElementById("recalcDmg1").checked,
+      allow1Down: document.getElementById("recalcDmg1Down").checked,
+   };
+   const dryRun = document.getElementById("recalcDryRun").checked;
+   const delay = Math.max(0, Number(document.getElementById("recalcDelay").value) || 0);
+   const matchAll = document.querySelector('input[name="recalcMatch"]:checked').value === "all";
+   if (!opt.do5 && !opt.do1) return alert("갱신할 항목(5구/1구)을 하나 이상 선택하세요");
+
+   const status = document.getElementById("recalcStatus");
+   const btn = document.getElementById("recalcBtn");
+   document.getElementById("recalcLog").innerHTML = "";
+   recalcRunning = true;
+   recalcStop = false;
+   btn.disabled = true;
+
+   try {
+      status.innerText = "데이터 로드 중...";
+      if (!recalcSnapshot) recalcSnapshot = await loadAllComps();
+      if (!recalcSnapshot) { status.innerText = "데이터 로드 실패"; return; }
+
+      const sel = recalcSelected.slice();
+      const targets = recalcSnapshot.filter(c => {
+         if (!c.description || c.description.length <= 10) return false;
+         const ids = String(c.compstr).trim().split(/\s+/).map(Number);
+         return matchAll ? sel.every(id => ids.includes(id)) : sel.some(id => ids.includes(id));
+      });
+      if (targets.length === 0) { status.innerText = "대상 조합이 없습니다"; return; }
+
+      // 1단계: 스냅샷으로 계산 (서버 요청 없음)
+      const suspects = [];
+      for (let i = 0; i < targets.length; i++) {
+         if (recalcStop) break;
+         try {
+            const r = recalcCompute(targets[i], opt);
+            if (r.changes.length || r.zeros.length) suspects.push(targets[i]);
+         } catch (e) {
+            suspects.push(targets[i]);   // 계산이 실패한 조합도 최신 값으로 다시 확인
+         }
+         if (i % 20 === 19) {
+            status.innerText = `스냅샷 계산 중 ${i + 1} / ${targets.length} · 확인 필요 ${suspects.length}`;
+            await elvSleep(0);
+         }
+      }
+      if (recalcStop) { status.innerText = "중지됨 (서버 요청 없음)"; return; }
+      if (suspects.length === 0) { status.innerText = `대상 ${targets.length}개 모두 저장된 값과 같습니다`; return; }
+
+      const names = sel.map(id => getCharacter(id).name).join(", ");
+      const fields = [opt.do5 && "5구", opt.do1 && "1구"].filter(Boolean).join("/");
+      // 조회 1번 + 저장 최대 2번이라 요청 수 기준 대략적인 최대 소요 시간
+      const maxSec = Math.ceil(suspects.length * (dryRun ? 1 : 3) * delay / 1000);
+      if (!confirm(
+         `[${names}] ${matchAll ? "모두" : "하나라도"} 포함된 조합 ${targets.length}개 중 ` +
+         `${fields} 데미지가 달라 보이는 조합이 ${suspects.length}개입니다.\n` +
+         `서버에서 최신 값을 받아 다시 확인하고 ${dryRun ? "로그만 남깁니다(미리보기)" : "다르면 저장합니다"}.\n` +
+         `요청 간격 ${delay}ms · 최대 약 ${maxSec}초. 진행할까요?`)) {
+         status.innerText = "";
+         return;
+      }
+
+      // 2단계: 달라 보이는 조합만 최신 값으로 다시 계산하고 저장
+      let done = 0, changedComps = 0, saved = 0, saveFail = 0, failed = 0, zero = 0, reqs = 0;
+      for (const t of suspects) {
+         if (recalcStop) break;
+         try {
+            const c = await fetchCompFresh(t.id);
+            reqs++;
+            await recalcWait(delay);
+            const label = `#${c.id} ${c.name} [${c.compstr}]`;
+            const { changes, zeros } = recalcCompute(c, opt);
+            for (const z of zeros) { zero++; recalcLog(`${label} : ${z} (저장 안 함)`); }
+
+            if (changes.length) {
+               changedComps++;
+               const results = [];
+               for (const ch of changes) {
+                  if (dryRun) { results.push(ch.text); continue; }
+                  if (recalcStop) { results.push(`${ch.text} (중지로 저장 안 함)`); continue; }
+                  const ok = await postRecalc(ch.path, ch.fields);
+                  reqs++;
+                  ok ? saved++ : saveFail++;
+                  results.push(`${ch.text}${ok ? "" : " (저장 실패)"}`);
+                  await recalcWait(delay);
+               }
+               recalcLog(`${label} : ${results.join(" · ")}`);
+            }
+         } catch (e) {
+            failed++;
+            console.log(`조합 ${t.id} 재계산 실패`, e);
+            recalcLog(`#${t.id} : 처리 실패 (${e.message || e})`);
+            await recalcWait(delay);
+         } finally {
+            hitAll = true;
+         }
+         done++;
+         status.innerText = `${done} / ${suspects.length} 확인 · 변경 조합 ${changedComps} · 저장 ${saved} · 저장 실패 ${saveFail} · 계산0 ${zero} · 오류 ${failed} · 요청 ${reqs}`;
+      }
+
+      const finished = done >= suspects.length;
+      status.innerText = `${finished ? "완료" : "중지됨"}${dryRun ? " (미리보기)" : ""} : 대상 ${targets.length} 중 ${done} / ${suspects.length} 확인 · 변경 조합 ${changedComps} · 저장 ${saved} · 저장 실패 ${saveFail} · 계산0 ${zero} · 오류 ${failed} · 요청 ${reqs}`;
+      if (changedComps === 0 && finished) recalcLog("최신 값 기준으로 변경된 조합이 없습니다");
+   } finally {
+      hitAll = true;
+      recalcRunning = false;
+      btn.disabled = false;
+   }
 }

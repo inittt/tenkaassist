@@ -52,6 +52,33 @@
          <div id="elvBulkStatus" style="margin-top:0.5rem;"></div>
       </div>
       <div class="block">
+         선택 캐릭터 포함 조합 데미지 재계산<br>
+         <input id="recalcSearch" class="searchInput" style="width:10rem; margin-top:0.5rem;" type="text" placeholder="캐릭터 이름 검색">
+         <div id="recalcCharList" style="display:flex; flex-wrap:wrap; max-height:14rem; overflow-y:auto; margin-top:0.5rem;"></div>
+         <div style="margin-top:0.5rem;">선택됨 (클릭하면 해제):</div>
+         <div id="recalcSelected" style="display:flex; flex-wrap:wrap; min-height:2rem;"></div>
+         <div style="margin-top:0.5rem;">
+            <label><input type="radio" name="recalcMatch" value="any" checked> 하나라도 포함</label>
+            <label style="margin-left:0.5rem;"><input type="radio" name="recalcMatch" value="all"> 모두 포함</label>
+         </div>
+         <div style="margin-top:0.3rem;">
+            <label><input id="recalcDmg5" type="checkbox" checked> 5구</label>
+            <label style="margin-left:0.5rem;"><input id="recalcDmg1" type="checkbox" checked> 1구</label>
+            <label style="margin-left:0.5rem;"><input id="recalcDmg1Down" type="checkbox"> 1구 낮아진 경우도 반영</label>
+            <label style="margin-left:0.5rem;"><input id="recalcDryRun" type="checkbox"> 미리보기 (저장 안 함)</label>
+         </div>
+         <div style="margin-top:0.3rem;">
+            요청 간격 <input id="recalcDelay" class="searchInput" type="number" min="0" step="100" value="500" style="width:5rem;"> ms
+         </div>
+         <div style="margin-top:0.5rem;">
+            <button id="recalcBtn" class="button" onclick="runRecalc()" style="height:2rem; margin-left:1rem;">실행</button>
+            <button class="button" onclick="stopRecalc()" style="height:2rem; margin-left:0.5rem;">중지</button>
+            <button class="button" onclick="clearRecalcSelection()" style="height:2rem; margin-left:0.5rem;">선택 초기화</button>
+         </div>
+         <div id="recalcStatus" style="margin-top:0.5rem;"></div>
+         <div id="recalcLog" style="margin-top:0.5rem; max-height:20rem; overflow-y:auto; font-size:0.8rem;"></div>
+      </div>
+      <div class="block">
          허용되지 않는 조합 삭제<br>
          <button id="invalidCheckBtn" class="button" onclick="checkInvalidComps()" style="height:2rem; margin-left:1rem;">검사</button>
          <button id="invalidDelBtn" class="button" onclick="deleteInvalidComps()" style="height:2rem; margin-left:0.5rem;">삭제</button>
