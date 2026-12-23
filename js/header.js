@@ -1,3 +1,32 @@
+// 저장된 JWT의 내용. 로그인하지 않았거나 만료됐으면 null
+// 화면 표시용으로만 쓴다. 실제 권한은 서버가 요청마다 다시 확인한다.
+function readJwt() {
+   try {
+      const part = localStorage.getItem("jwtToken").split(".")[1];
+      const payload = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+      return payload.exp * 1000 > Date.now() ? payload : null;
+   } catch (e) { return null; }
+}
+function isAdminToken() {
+   const payload = readJwt();
+   return payload != null && String(payload.auth).split(",").includes("ADMIN");
+}
+
+// 페이지를 열 때마다 서버에 묻지 않도록 별명을 1시간 기억 (토큰이 바뀌면 무시)
+const NAME_CACHE_KEY = "userNameCache", NAME_CACHE_MS = 60 * 60 * 1000;
+function readNameCache() {
+   try {
+      const c = JSON.parse(localStorage.getItem(NAME_CACHE_KEY));
+      const age = Date.now() - c.at;
+      return c.token === localStorage.getItem("jwtToken") && age >= 0 && age < NAME_CACHE_MS ? c.name : null;
+   } catch (e) { return null; }
+}
+function writeNameCache(name) {
+   try {
+      localStorage.setItem(NAME_CACHE_KEY, JSON.stringify({ token: localStorage.getItem("jwtToken"), name: name, at: Date.now() }));
+   } catch (e) {}
+}
+
 document.addEventListener('DOMContentLoaded', function() {
    let headerSide = document.createElement('div');
    headerSide.classList.add("h-toggle");
@@ -58,7 +87,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
    let userInfo = document.getElementById("userInfo");
    let button = `<button class="submitBtn" onclick="goLogin()">${t("로그인")}</button>`;
-   request(`${server}/users/me`, {
+   const showUser = name => {
+      let name_box = `<span id="nick-box">${name}</span>`
+      let option = `<img class="icon-gear" src="${address}/images/icons/gear.svg" onclick="goOption()">`
+      let logout = `<button class="logoutBtn" onclick="logout()" style="white-space: nowrap;">${t("로그아웃")}</button>`;
+      userInfo.innerHTML =  name_box + option + logout;
+   };
+   const cachedName = readNameCache();
+   if (readJwt() == null) userInfo.innerHTML = button;      // 비로그인: 서버에 묻지 않음
+   else if (cachedName != null) showUser(cachedName);
+   else request(`${server}/users/me`, {
       method: "GET",
    }).then(response => {
       if (!response.ok) throw new Error('네트워크 응답이 올바르지 않습니다.');
@@ -66,10 +104,8 @@ document.addEventListener('DOMContentLoaded', function() {
    }).then(res => {
       if (!res.success) userInfo.innerHTML = button;
       else {
-         let name_box = `<span id="nick-box">${res.data}</span>`
-         let option = `<img class="icon-gear" src="${address}/images/icons/gear.svg" onclick="goOption()">`
-         let logout = `<button class="logoutBtn" onclick="logout()" style="white-space: nowrap;">${t("로그아웃")}</button>`;
-         userInfo.innerHTML =  name_box + option + logout;
+         writeNameCache(res.data);
+         showUser(res.data);
       }
    }).catch(error => {
       userInfo.innerHTML = button;
