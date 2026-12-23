@@ -26,7 +26,8 @@ document.addEventListener("DOMContentLoaded", function() {
    })
 
    // admin일때 편집버튼 보이기
-   request(`${server}/users/isAdmin`, {
+   // 토큰에 관리자 권한이 없으면 묻지 않음 (typeof: 이전 header.js가 브라우저에 캐시된 경우 대비)
+   if (typeof isAdminToken !== "function" || isAdminToken()) request(`${server}/users/isAdmin`, {
       method: "GET",
    }).then(response => {
       if (!response.ok) throw new Error(t('네트워크 응답이 올바르지 않습니다.'));
