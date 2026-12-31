@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", function() {
 function showPage() {
    document.getElementById("admin").style.display = "block";
    setUserCnt();
+   setTkfmSummary();
    setRemoveCnt();
    initRecalcPicker();
 }
@@ -46,6 +47,40 @@ function setUserCnt() {
    }).then(res => {
       if (!res.success) return alert(res.msg);
       document.getElementById("userCnt").innerText = res.data;
+   }).catch(e => {});
+}
+
+// 텐카푸마 디펜스: 게임 계정 수와 최근 30게임 (서버에서 관리자 권한 확인)
+function setTkfmSummary() {
+   request(`${server}/tkfm/admin/summary`, {
+      method: "GET",
+   }).then(response => {
+      if (!response.ok) throw new Error('네트워크 응답이 올바르지 않습니다.');
+      return response.json();
+   }).then(res => {
+      if (!res.success) return alert(res.msg);
+      const d = res.data;
+      document.getElementById("tkfmUsers").innerText = d.users;
+      document.getElementById("tkfmRanked").innerText = d.ranked;
+      document.getElementById("tkfmWeek").innerText = d.weekPlayers;
+      const table = document.getElementById("tkfmGames");
+      table.replaceChildren();
+      const row = (cells, head) => {
+         const tr = document.createElement("tr");
+         cells.forEach((c, i) => {
+            const td = document.createElement(head ? "th" : "td");
+            td.textContent = c; // 닉네임은 유저가 정한 글자라 그대로 넣지 않고 글자로만
+            td.style.padding = "0.2rem 0.4rem";
+            td.style.borderBottom = "1px solid rgba(255,255,255,0.15)";
+            td.style.textAlign = i >= 2 && i <= 3 ? "right" : "left";
+            tr.appendChild(td);
+         });
+         table.appendChild(tr);
+      };
+      row(["시각", "닉네임", "라운드", "처치", "버전"], true);
+      const fmt = t => new Date(t).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+      if (!d.games.length) row(["기록 없음", "", "", "", ""]);
+      d.games.forEach(g => row([fmt(g.t), g.name, g.round, Number(g.kills).toLocaleString(), (g.v || "-") + (g.off ? " (오프라인)" : "")]));
    }).catch(e => {});
 }
 
