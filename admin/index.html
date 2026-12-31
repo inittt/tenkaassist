@@ -23,6 +23,19 @@
       </div>
       <div class="block">유저 수 : <span id="userCnt"></span></div>
       <div class="block">
+         텐카푸마 디펜스<br>
+         <div style="margin-top:0.5rem;">
+            게임 계정 <span id="tkfmUsers">-</span>
+            · 기록 보유 <span id="tkfmRanked">-</span>
+            · 이번 주 플레이 <span id="tkfmWeek">-</span>
+            <button class="button" onclick="setTkfmSummary()" style="height:2rem; margin-left:1rem;">새로고침</button>
+         </div>
+         <div style="margin-top:0.5rem;">최근 30게임</div>
+         <div style="max-height:24rem; overflow-y:auto; margin-top:0.3rem;">
+            <table id="tkfmGames" style="width:100%; border-collapse:collapse; font-size:0.85rem;"></table>
+         </div>
+      </div>
+      <div class="block">
          비밀번호 초기화<br>
          <input id="initPW" class="searchInput" style="width:10rem;" type="text" placeholder="닉네임 입력">
          <button class="button" onclick="initPW()" style="height:2rem; margin-left:1rem;">리셋</button>
